@@ -9,10 +9,10 @@
     "preview": "astro preview --port 3131"
   },
   "dependencies": {
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@toyo/design-system": "github:toyo-bunko/toyo-ui#v0.2.0",
-    "astro": "7.4.14",
-    "tailwindcss": "4.3.3"
+    "astro": "7.5.1",
+    "tailwindcss": "4.3.5"
   },
   "license": "MIT"
 }

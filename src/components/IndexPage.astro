@@ -1,0 +1,139 @@
+---
+import '../styles/global.css'
+import { Image, getImage } from 'astro:assets'
+import { colorSchemeInitScript } from '@toyo/design-system/color-scheme'
+import { apps, type Lang } from '../apps'
+import ogSource from '../assets/daiminchiri.jpg'
+import pkg from '../../package.json'
+
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const en = lang === 'en'
+const t = en
+  ? {
+      title: 'Databases', org: 'The Toyo Bunko', orgSub: '東洋文庫', skip: 'Skip to content',
+      lead: 'Research databases published by the Toyo Bunko on toyobunko-lab.jp.',
+      partlyJa: 'Partly in Japanese', switchTo: '日本語', switchLabel: '日本語のページ',
+      links: 'Links', official: 'The Toyo Bunko (official site)', repo: 'Toyo Bunko Media Repository',
+      credit: 'Images: materials held by the Toyo Bunko. Map of the Epidemic Chronology Database',
+      scheme: 'Colour scheme', version: `Version ${pkg.version}, built`,
+    }
+  : {
+      title: 'データベース一覧', org: '東洋文庫', orgSub: 'Toyo Bunko', skip: '本文へ移動',
+      lead: '東洋文庫が toyobunko-lab.jp で公開している研究データベースの一覧です。',
+      partlyJa: '', switchTo: 'English', switchLabel: 'English version of this page',
+      links: 'リンク', official: '東洋文庫 公式サイト', repo: '東洋文庫 資料画像データベース',
+      credit: '画像: 東洋文庫所蔵資料。疫病年表データベースの地図',
+      scheme: '配色', version: `版 ${pkg.version} ・ 組み立て`,
+    }
+const built = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })
+const pageTitle = `${t.title} | ${t.org}`
+const abs = (p: string) => new URL(p, Astro.site).href
+const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
+const fonts = 'https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=EB+Garamond:wght@400;500&display=swap'
+const schemeText = en
+  ? { system: 'Auto', light: 'Light', dark: 'Dark' }
+  : { system: '自動', light: 'ライト', dark: 'ダーク' }
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={colorSchemeInitScript} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={t.lead} />
+    <link rel="canonical" href={abs(en ? '/app/en/' : '/app/')} />
+    <link rel="alternate" hreflang="ja" href={abs('/app/')} />
+    <link rel="alternate" hreflang="en" href={abs('/app/en/')} />
+    <link rel="alternate" hreflang="x-default" href={abs('/app/')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={t.lead} />
+    <meta property="og:url" content={abs(en ? '/app/en/' : '/app/')} />
+    <meta property="og:image" content={abs(og.src)} />
+    <meta property="og:locale" content={en ? 'en_US' : 'ja_JP'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
+  </head>
+  <body class="font-sans bg-page text-ink">
+    <a href="#main" class="skip-link">{t.skip}</a>
+    <div class="min-h-screen flex flex-col">
+      <header class="tb-header">
+        <div class="tb-container tb-container--content tb-header__inner">
+          <a href="https://toyo-bunko.or.jp/" class="tb-brand">
+            <span class="tb-brand__name">{t.org}</span>
+            <span class="tb-brand__en" lang={en ? 'ja' : 'en'}>{t.orgSub}</span>
+          </a>
+          <div class="tb-actions">
+            <a class="tb-lang" href={en ? '/app/' : '/app/en/'} hreflang={en ? 'ja' : 'en'} lang={en ? 'ja' : 'en'} aria-label={t.switchLabel}>{t.switchTo}</a>
+            <button type="button" class="tb-scheme-toggle" id="scheme-toggle" data-labels={JSON.stringify(schemeText)} data-name={t.scheme} hidden>
+              <span data-scheme-label>{schemeText.system}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main id="main" tabindex="-1" class="flex-1">
+        <div class="tb-container tb-container--content pb-16">
+          <div class="tb-page-header">
+            {!en && <span class="tb-eyebrow" lang="en">Databases</span>}
+            <h1 class="tb-page-title">{t.title}</h1>
+          </div>
+          <p class="tb-lead mb-8">{t.lead}</p>
+          <ul class="app-grid">
+            {apps.map((a, i) => (
+              <li>
+                <a class="tb-record tb-record--media app-card" href={a.href[lang]}>
+                  <span class="tb-thumb">
+                    <Image src={a.image} alt="" widths={[480, 800]} sizes="(max-width: 48rem) 100vw, 520px" width={800} quality={75} loading={i < 2 ? 'eager' : 'lazy'} style={a.position ? `object-position:${a.position}` : undefined} />
+                  </span>
+                  <div class="tb-record__text">
+                    <h2 class="app-card__title">{a.title[lang]}</h2>
+                    <p class="app-card__body">{a.body[lang]}</p>
+                    {en && a.partlyJa && <span class="tb-badge mt-3">{t.partlyJa}</span>}
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="tb-note mt-8">{t.credit} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+        </div>
+      </main>
+      <footer class="tb-footer">
+        <div class="tb-container tb-container--content tb-footer__cols">
+          <div>
+            <p class="tb-footer__title">{t.links}</p>
+            <ul>
+              <li><a href="https://toyo-bunko.or.jp/">{t.official}</a></li>
+              <li><a href="https://app.toyobunko-lab.jp/">{t.repo}</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tb-footer__bar">
+          <div class="tb-container tb-container--content">
+            <p>&copy; {t.org}</p>
+            <p>{t.version} {built}</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      import { getPref, applyPref, type SchemePref } from '@toyo/design-system/color-scheme'
+      // The package's own binding has Japanese-only accessible names, so wire the button here.
+      const next: Record<SchemePref, SchemePref> = { system: 'light', light: 'dark', dark: 'system' }
+      const b = document.getElementById('scheme-toggle') as HTMLButtonElement
+      const labels = JSON.parse(b.dataset.labels!) as Record<SchemePref, string>
+      const render = (p: SchemePref) => {
+        b.dataset.scheme = p
+        b.querySelector('[data-scheme-label]')!.textContent = `${b.dataset.name}: ${labels[p]}`
+      }
+      render(getPref())
+      b.hidden = false
+      b.addEventListener('click', () => { const p = next[getPref()]; applyPref(p); render(p) })
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (getPref() === 'system') applyPref('system') })
+    </script>
+  </body>
+</html>

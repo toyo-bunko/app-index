@@ -1,0 +1,18 @@
+{
+  "name": "toyo-app-index",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 3131",
+    "build": "astro build",
+    "preview": "astro preview --port 3131"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@toyo/design-system": "github:toyo-bunko/toyo-ui#v0.2.0",
+    "astro": "7.4.14",
+    "tailwindcss": "4.3.3"
+  },
+  "license": "MIT"
+}
